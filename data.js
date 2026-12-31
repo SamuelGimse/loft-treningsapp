@@ -1,3 +1,4 @@
+import {routines} from './splits.js'
 import { exercises, muscles, presets } from './library.js'
 
 export let storageKey = 'treningsdagbok.v1'
@@ -60,7 +61,8 @@ function validate(state) {
 
   const ids = new Set(exercises.map(exercise => exercise.id))
   for (const ex of state.custom) {
-    shape(ex, ['id', 'name', 'equipment', 'primary', 'secondary'], 'egen øvelse')
+    if('motion' in ex)check(exercises.some(e=>e.id===ex.motion),'animasjon')
+    shape(ex, [...('motion' in ex?['motion']:[]),'id', 'name', 'equipment', 'primary', 'secondary'], 'egen øvelse')
     check(isId(ex.id) && !ids.has(ex.id), 'ID for egen øvelse')
     check(isText(ex.name) && isText(ex.equipment), 'øvelsesnavn og utstyr')
     check(Array.isArray(ex.primary) && ex.primary.length && Array.isArray(ex.secondary), 'muskelgruppene')
@@ -92,7 +94,7 @@ function validate(state) {
   const p=state.program
   if(p!==null){
     shape(p,['order','days','start','completed','pending'],'program')
-    check(Array.isArray(p.order)&&p.order.length>0&&p.order.length<=5&&p.order.every(id=>templates.has(id)||presets.some(t=>t.id===id)), 'øktrekkefølge')
+    check(Array.isArray(p.order)&&p.order.length>0&&p.order.length<=6&&p.order.every(id=>templates.has(id)||[...presets,...routines].some(t=>t.id===id)), 'øktrekkefølge')
     check(Array.isArray(p.days)&&p.days.length>0&&p.days.length<=7&&p.days.every(d=>integer(d,0,6)), 'treningsdager')
     check(integer(p.start,0,8640000000000000)&&Array.isArray(p.completed)&&p.completed.every(id=>workouts.has(id)), 'programhistorikk')
     check(p.pending===null||(isId(p.pending)&&state.draft?.id===p.pending),'planlagt økt')

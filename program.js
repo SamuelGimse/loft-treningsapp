@@ -1,3 +1,4 @@
+import {routines} from './splits.js'
 import {presets,muscles} from './library.js'
 import {btn,esc,icon,date} from './ui.js'
 import {options} from './views.js'
@@ -23,7 +24,7 @@ export function nextSession(state,now=Date.now()){
  const today=midnight(now)
  const missed=planned<today
  const index=history.length%p.order.length
- const template=[...state.templates,...presets].find(t=>t.id===p.order[index])
+ const template=[...state.templates,...presets,...routines].find(t=>t.id===p.order[index])
  return {planned,missed,index,template,when:missed?today:planned}
 }
 export function programCard(state){
@@ -33,11 +34,11 @@ export function programCard(state){
 }
 export function programForm(state){
  const p=state.program
- const templates=Object.fromEntries([...presets,...state.templates].map(t=>[t.id,t.name]))
+ const templates=Object.fromEntries([...presets,...routines,...state.templates].map(t=>[t.id,t.name]))
  const days=p?.days||[0,2,4]
- return `<form class="stack" id="program"><p>Velg dager og opptil fem økter i rekkefølge. Rotasjonen fortsetter der du slapp, også om du går glipp av en dag.</p>
+ return `<form class="stack" id="program">${btn('catalog','Se 18 ferdige programmer','soft')}<p>Velg dager og opptil seks økter i rekkefølge. Rotasjonen fortsetter der du slapp, også om du går glipp av en dag.</p>
  <fieldset class="weekdays"><legend>Treningsdager</legend>${weekdays.map((d,i)=>`<label class="check"><input name="day" type="checkbox" value="${i}" ${days.includes(i)?'checked':''}>${d}</label>`).join('')}</fieldset>
- ${[0,1,2,3,4].map(i=>`<label>Økt ${i+1}<select name="order"><option value="">Ingen</option>${options(templates,(p?.order||['upper','lower','full'])[i])}</select></label>`).join('')}
+ ${[0,1,2,3,4,5].map(i=>`<label>Økt ${i+1}<select name="order"><option value="">Ingen</option>${options(templates,(p?.order||['upper','lower','full'])[i])}</select></label>`).join('')}
  ${p?'<small>Endrer du rekkefølgen, starter rotasjonen på nytt. Historikken beholdes.</small>':''}
  <button class="primary">Lagre program</button>${p?btn('endProgram','Avslutt program','outline'):''}</form>`
 }

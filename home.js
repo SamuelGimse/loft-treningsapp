@@ -41,7 +41,7 @@ export function home(state,offset,colors){
  ${btn(d?'resume':'start',icon(d?'play':'plus')+(d?(d.end?'Fortsett redigering':'Fortsett økt'):'Start ny økt'),'primary')}</section>
  ${weekCard(state,offset)}
  <div class="left">
- <section><div class="row section-title"><h2>Øktmaler</h2>${btn('template',icon('plus',18)+'Ny mal','link')}</div>
+ <section>${btn('catalog',icon('gym')+'18 ferdige programmer'+icon('right',17),'wide outline split-link')}<div class="row section-title"><h2>Øktmaler</h2>${btn('template',icon('plus',18)+'Ny mal','link')}</div>
  <div class="templates">${[...state.templates,...presets].map(t=>`<article class="box preset">
  <button class="preview" data-act="preview ${t.id}"><img src="./${({full:13,upper:4,lower:1})[t.id]||4}.jpg" alt=""><span><b>${esc(t.name)}</b><small>${t.ids.length} øvelser</small></span></button>
  ${btn('start '+t.id,icon('play',16),'round launch','Start '+t.name)}</article>`).join('')}</div></section>

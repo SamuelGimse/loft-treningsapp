@@ -4,7 +4,9 @@ import {exercises,presets,muscles} from './library.js'
 import {header,home,workoutRow,noWorkouts} from './home.js'
 import {icon,ib,btn,fmt,esc,date,clock} from './ui.js'
 import {muscleLog,muscleColors,recommendation,stretches} from './coach.js'
-import {nextSession,programForm,planDetails} from './program.js'
+import {play,demo} from './motion.js'
+import {routines,splits,catalog,splitPage} from './splits.js'
+import {nextSession,programForm,planDetails,weekdays} from './program.js'
 import {exerciseRow,searchFields,customForm,exerciseInfo,workoutDetails,recovery,itemCard,progress,muscleNames,nameField} from './views.js'
 
 const $=s=>document.querySelector(s)
@@ -15,7 +17,7 @@ const id=()=>crypto.randomUUID()
 const all=()=>[...state.custom,...exercises]
 const byId=k=>all().find(ex=>ex.id===k)
 const findW=k=>state.workouts.find(w=>w.id===k)
-const findT=k=>[...state.templates,...presets].find(t=>t.id===k)
+const findT=k=>[...state.templates,...presets,...routines].find(t=>t.id===k)
 const log=()=>muscleLog(state.workouts,byId)
 function warn(message){
  $('#warning').hidden=false
@@ -64,7 +66,7 @@ function toast(message){
 function popup(title,body,kind=''){
  modal.innerHTML=`<div class="row modalhead"><h2 id="title">${esc(title)}</h2>${ib('close','close','Lukk')}</div><div class="inside ${kind}">${body}</div><div id="notice" role="status"></div>`
  if(!modal.open)modal.showModal()
- modal.scrollTop=0
+ modal.scrollTop=0;play()
 }
 function close(){modal.close();modal.innerHTML=''}
 function ask(title,text,label,action,destructive=false){
@@ -129,7 +131,7 @@ function newItem(exId){
 }
 function start(t,showPicker=true){
  if(state.draft){ask('En økt er allerede åpen','Fullfør eller forkast økten før du starter en ny.','Gå til økt',()=>go('train'));return}
- state.draft={id:id(),name:t?.name||'Min økt',start:Date.now(),end:null,items:t?t.ids.map(newItem):[]}
+ state.draft={id:id(),name:t?.name||'Min økt',start:Date.now(),end:null,items:t?t.ids.map(key=>{const item=newItem(key);if(routines.includes(t))item.sets.push({...item.sets[0]});return item}):[]}
  if(t&&nextSession(state)?.template.id===t.id)state.program.pending=state.draft.id
  persist()
  go('train')
@@ -230,6 +232,17 @@ function click(event){
   case 'week':offset+=Number(k);render();break
   case 'day':filterDate=Number(k);go('history');break
   case 'muscles':popup('Restitusjon',recovery(log(),event.target.closest('[data-muscle]')?.dataset.muscle));break
+  case 'catalog':popup('Ferdige programmer',catalog());break
+  case 'split':popup(splits[k].name,splitPage(k,byId,weekdays));break
+  case 'activate':{
+   if(d)return toast('Fullfør eller forkast åpen økt før du bytter program.')
+   const s=splits[k]
+   const choose=()=>{state.program={order:s.order,days:s.days,start:Date.now(),completed:[],pending:null};update();popup(s.name,planDetails(state,log(),byId))}
+   if(state.program)ask('Bytt program?','Ny rotasjon starter fra første økt. Historikken beholdes.','Bytt',choose)
+   else choose()
+   break
+  }
+  case 'motion':popup(byId(k).name,demo(byId(k)));break
   case 'program':popup('Mitt program',programForm(state));break
   case 'endProgram':ask('Avslutt program?','Tidligere økter blir beholdt.','Avslutt',()=>{state.program=null;update()},true);break
   case 'plan':popup(nextSession(state).template.name,planDetails(state,log(),byId));break
@@ -326,7 +339,7 @@ modal.addEventListener('submit',event=>{
   const equipment=f.get('equipment')
   if(all().some(e=>e.name.toLowerCase()===name.toLowerCase()&&e.equipment===equipment))return toast('Øvelsen finnes allerede med samme utstyr.')
   const key=id()
-  state.custom.unshift({id:key,name,equipment,primary,secondary})
+  state.custom.unshift({id:key,name,equipment,primary,secondary,...(f.get('motion')?{motion:f.get('motion')}:{})})
   persist()
   if(returnPicker)return addExercise(key)
   close();render();toast('Egen øvelse lagret.');return

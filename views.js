@@ -1,5 +1,6 @@
 import {esc,icon,btn,ib,fmt,date} from './ui.js'
-import {muscles,equipment} from './library.js'
+import {demo} from './motion.js'
+import {muscles,equipment,exercises} from './library.js'
 import {anatomy} from './anatomy.js'
 import {records,history,stats} from './data.js'
 import {recommendation,advice,setText} from './coach.js'
@@ -15,13 +16,14 @@ export const nameField=(label,name='')=>`<label>${label}<input type="text" name=
 export function customForm(){
  const checks=key=>Object.entries(muscles).map(([k,v])=>`<label class="check"><input type="checkbox" name="${key}" value="${k}">${v}</label>`).join('')
  return `<form id="custom" class="stack">${nameField('Navn på øvelsen')}<label>Utstyr<select name="equipment">${equipment.map(e=>'<option>'+e+'</option>').join('')}</select></label>
+ <label>Vis bevegelse fra<select name="motion"><option value="">Ingen tilsvarende øvelse</option>${options(Object.fromEntries(exercises.map(e=>[e.id,e.name])))}</select></label>
  <fieldset><legend>Primære muskler · velg minst én</legend>${checks('primary')}</fieldset>
  <fieldset><legend>Sekundære muskler · valgfritt</legend>${checks('secondary')}</fieldset>
  <button class="primary">Lagre øvelse</button></form>`
 }
 export function exerciseInfo(ex,workouts,log){
  const colors=Object.fromEntries([...ex.primary.map(m=>[m,'#ff602f']),...ex.secondary.map(m=>[m,'#ffb094'])])
- return `<div class="anatomy-info">${anatomy(colors)}</div><div class="stack">
+ return `${demo(ex)}<div class="anatomy-info">${anatomy(colors)}</div><div class="stack">
  <p>${esc(ex.equipment)}</p><div class="key column"><span>Primær · ${muscleNames(ex.primary)}</span><span>Sekundær · ${muscleNames(ex.secondary)||'Ingen angitt'}</span></div>
  ${advice(recommendation(workouts,ex),ex,log)}
  ${btn('use '+ex.id,icon('plus')+'Legg til i økt','primary')}</div>`
@@ -44,6 +46,7 @@ export function recovery(log,focus){
 export function itemCard(item,i,ex,workouts,log,editing){
  const field=(key,n,s,label)=>`<input type="text" inputmode="${key==='reps'?'numeric':'decimal'}" autocomplete="off" aria-label="${label}, sett ${n+1}, ${esc(ex.name)}" data-field="${i} ${n} ${key}" value="${s[key]===null?'':fmt(s[key]).replace(/\s/g,'')}" placeholder="–" maxlength="8">`
  return `<section class="box item" id="item-${i}"><div class="row"><div><h3>${esc(ex.name)}</h3><small>${desc(ex)}</small></div>${ib('remove '+i,'bin','Fjern øvelse')}</div>
+ ${demo(ex)?btn('motion '+ex.id,icon('play',14)+'Vis teknikk','link'):''}
  ${editing?'':advice(recommendation(workouts,ex),ex,log)}
  <div class="sets heading"><span>Sett</span><span>Kg</span><span>Reps</span>${btn('rpe','RPE '+icon('info',13))}<span>Ferdig</span></div>
  ${item.sets.map((s,n)=>`<div class="sets ${s.done?'done':''}">${btn('removeSet '+i+' '+n,String(n+1),'number','Fjern sett '+(n+1))}${field('kg',n,s,'Kilo')}${field('reps',n,s,'Repetisjoner')}${field('rpe',n,s,'Anstrengelse')}${btn('done '+i+' '+n,icon('check'),'tick',s.done?'Angre sett '+(n+1):'Fullfør sett '+(n+1))}</div>`).join('')}

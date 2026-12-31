@@ -57,6 +57,41 @@ move('beinhev','Heng stabilt. Løft beina uten fart og senk rolig.',hang,[...han
 move('wrist','Støtt underarmen på låret med håndflaten opp. Bøy bare håndleddet.',[90,112,115,67,112,93,139,93,126,112,126,148],[90,112,115,67,112,93,139,93,126,112,126,148],stool,'wrist')
 
 const hints={smal:'Bruk smalere grep enn i vanlig benkpress.',chins:'Håndflatene vender mot deg.',pullups:'Håndflatene vender bort fra deg.',hammercurl:'Hold tomlene opp.',enarm:'Jobb med én arm om gangen.',front:'Hvil stangen foran på skuldrene.',goblet:'Hold kulen ved brystet.',bulgarsk:'Bakre fot hviler på en lav benk.',kneb:'Stangen hviler på øvre rygg.',bak:'Sett forfra med overkroppen bøyd frem.',pec:'Sitt med ryggen støttet.',strikkro:'Fest strikken godt foran deg.'}
+export function thumbnail(ex){
+ const id=ex.motion||ex.id
+ if(!motions.has(id))return ''
+ return `<svg class="motion-thumb" aria-hidden="true" data-pose="${id}" viewBox="-8 -21 236 230">${draw(id,.35)}</svg>`
+}
+const visible=new Set()
+let running=false
+const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
+const observer=globalThis.IntersectionObserver&&new IntersectionObserver(entries=>{
+ for(const {target,isIntersecting} of entries){
+  if(isIntersecting&&target.isConnected)visible.add(target)
+  else visible.delete(target)
+ }
+ if(!running&&visible.size){running=true;requestAnimationFrame(advance)}
+})
+let previous=0
+function advance(now){
+ if(now-previous>65&&!document.hidden&&!reduced.matches){
+  previous=now
+  const t=(1-Math.cos(now*Math.PI/1900))/2
+  for(const el of visible){
+   if(!el.isConnected){visible.delete(el);continue}
+   if(!document.querySelector('dialog[open]')||el.closest('dialog[open]'))el.innerHTML=draw(el.dataset.pose,t)
+  }
+ }
+ running=visible.size>0&&!reduced.matches
+ if(running)requestAnimationFrame(advance)
+}
+export function watchMoves(){
+ if(!observer)return
+ observer.disconnect()
+ visible.clear()
+ document.querySelectorAll('[data-pose]').forEach(el=>observer.observe(el))
+}
+reduced?.addEventListener?.('change',watchMoves)
 export function demo(ex){
  const id=ex.motion||ex.id
  const m=motions.get(id)

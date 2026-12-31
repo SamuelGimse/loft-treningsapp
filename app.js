@@ -4,7 +4,7 @@ import {exercises,presets,muscles} from './library.js'
 import {header,home,workoutRow,noWorkouts} from './home.js'
 import {icon,ib,btn,fmt,esc,date,clock} from './ui.js'
 import {muscleLog,muscleColors,recommendation,stretches,advice} from './coach.js'
-import {play,demo} from './motion.js'
+import {play,demo,watchMoves} from './motion.js'
 import {routines,splits,catalog,splitPage} from './splits.js'
 import {nextSession,programForm,planDetails,weekdays} from './program.js'
 import {exerciseRow,searchFields,customForm,exerciseInfo,workoutDetails,recovery,itemCard,progress,muscleNames,nameField} from './views.js'
@@ -66,9 +66,9 @@ function toast(message){
 function popup(title,body,kind=''){
  modal.innerHTML=`<div class="row modalhead"><h2 id="title">${esc(title)}</h2>${ib('close','close','Lukk')}</div><div class="inside ${kind}">${body}</div><div id="notice" role="status"></div>`
  if(!modal.open)modal.showModal()
- modal.scrollTop=0;play()
+ modal.scrollTop=0;play();watchMoves()
 }
-function close(){modal.close();modal.innerHTML=''}
+function close(){modal.close();modal.innerHTML='';watchMoves()}
 function ask(title,text,label,action,destructive=false){
  confirmFn=action
  popup(title,`<p>${esc(text)}</p><div class="actions">${btn('close','Avbryt','outline')}${btn('yes',label,destructive?'danger':'primary')}</div>`)
@@ -84,6 +84,7 @@ function results(){
   return (!m||groups.includes(m))&&[ex.name,ex.equipment,muscleNames(groups)].join(' ').toLocaleLowerCase('nb').includes(q)
  })
  $('#results').innerHTML=filtered.map(ex=>exerciseRow(ex,pick?'pick':'detail',pick?ids.includes(ex.id)?'check':demo(ex)?'play':'plus':'right')).join('')||'<p class="panel">Ingen treff. Prøv et annet søk eller lag en egen øvelse.</p>'
+ watchMoves()
 }
 let selection
 function picker(previous){
@@ -135,6 +136,7 @@ function render(){
   ${btn('timer',icon('timer')+'<span id="restDock"></span>','outline')}${btn('finish',icon('check')+(d.end?'Lagre endringer':'Fullfør økt'),'primary grow')}</div></div>`
  }else if(state.draft&&page!=='home')dock.innerHTML=`<div class="fixed">${btn('resume',icon('play',18)+'Fortsett økt','primary wide')}</div>`
  document.body.classList.toggle('docked',!!dock.innerHTML)
+ watchMoves()
  tick()
 }
 function go(next){
@@ -432,5 +434,11 @@ window.addEventListener('storage',e=>{
  else if(e.key===storageKey)warn('Dagboken er endret i en annen fane. Last inn siden på nytt.')
 })
 render()
+const directDemo=exercises.find(ex=>ex.id===new URLSearchParams(location.search).get('demo'))
+if(directDemo){
+ go('gym')
+ popup(directDemo.name,exerciseInfo(directDemo,state.workouts,log()))
+ history.replaceState(null,'',location.pathname)
+}
 setInterval(tick,500)
 if('serviceWorker' in navigator&&!document.querySelector('script[data-bridge-origin]'))navigator.serviceWorker.register('./sw.js').catch(()=>warn('Offlinekopien kunne ikke lagres. Prøv på nytt med nett.'))

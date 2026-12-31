@@ -1,5 +1,5 @@
 import {esc,icon,btn,ib,fmt,date} from './ui.js'
-import {demo} from './motion.js'
+import {demo,thumbnail} from './motion.js'
 import {muscles,equipment,exercises} from './library.js'
 import {anatomy} from './anatomy.js'
 import {records,history,stats} from './data.js'
@@ -7,7 +7,7 @@ import {recommendation,advice,setText} from './coach.js'
 
 export const muscleNames=keys=>keys.map(k=>muscles[k]).join(', ')
 export const desc=ex=>esc(ex.equipment)+' · '+muscleNames(ex.primary)
-export const exerciseRow=(ex,action='detail',extra='right')=>btn(action+' '+ex.id,`<span class="tile">${icon('gym')}</span><span class="grow"><b>${esc(ex.name)}</b><small>${desc(ex)}</small></span>${icon(extra)}`,'listrow')
+export const exerciseRow=(ex,action='detail',extra='right')=>btn(action+' '+ex.id,`<span class="tile">${thumbnail(ex)||icon('gym')}</span><span class="grow"><b>${esc(ex.name)}</b><small>${desc(ex)}</small></span>${icon(extra)}`,'listrow')
 export function options(obj,selected){
  return Object.entries(obj).map(([k,v])=>`<option value="${esc(k)}" ${k===selected?'selected':''}>${esc(v)}</option>`).join('')
 }
@@ -46,7 +46,7 @@ export function recovery(log,focus){
 export function itemCard(item,i,ex,workouts,log,editing){
  const field=(key,n,s,label)=>`<input type="text" inputmode="${key==='reps'?'numeric':'decimal'}" autocomplete="off" aria-label="${label}, sett ${n+1}, ${esc(ex.name)}" data-field="${i} ${n} ${key}" value="${s[key]===null?'':fmt(s[key]).replace(/\s/g,'')}" placeholder="–" maxlength="8">`
  return `<section class="box item" id="item-${i}"><div class="row"><div><h3>${esc(ex.name)}</h3><small>${desc(ex)}</small></div>${ib('remove '+i,'bin','Fjern øvelse')}</div>
- ${demo(ex)?btn('motion '+ex.id,icon('play',14)+'Vis teknikk','link'):''}
+ ${demo(ex)?btn('motion '+ex.id,thumbnail(ex)+icon('play',15)+'Vis animasjon','motion-open wide'):''}
  ${editing?'':advice(recommendation(workouts,ex),ex,log)}
  <div class="sets heading"><span>Sett</span><span>Kg</span><span>Reps</span>${btn('rpe','RPE '+icon('info',13))}<span>Ferdig</span></div>
  ${item.sets.map((s,n)=>`<div class="sets ${s.done?'done':''}">${btn('removeSet '+i+' '+n,String(n+1),'number','Fjern sett '+(n+1))}${field('kg',n,s,'Kilo')}${field('reps',n,s,'Repetisjoner')}${field('rpe',n,s,'Anstrengelse')}${btn('done '+i+' '+n,icon('check'),'tick',s.done?'Angre sett '+(n+1):'Fullfør sett '+(n+1))}</div>`).join('')}

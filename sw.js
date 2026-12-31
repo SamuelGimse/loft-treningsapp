@@ -1,4 +1,4 @@
-const cacheName='loft-treningsapp-v6'
+const cacheName='loft-treningsapp-v7'
 const files=['./','./index.html','./app.webmanifest','./style.css','./app.js','./motion.js','./splits.js','./program.js','./social.js','./coach.js','./data.js','./ui.js','./views.js','./home.js','./library.js','./anatomy.js','./mark.svg','./icon-192.png','./icon-512.png','./hero.jpg','./13.jpg','./1.jpg','./4.jpg','./manrope.ttf']
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(files)))

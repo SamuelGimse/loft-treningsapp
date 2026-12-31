@@ -285,3 +285,6 @@ progress{display:block;height:9px;width:100%;margin:8px 0}
 .split-link{justify-content:flex-start;margin-bottom:10px}
 .split-link svg:first-child{color:var(--orange)}
 .split-link svg:last-child{margin-left:auto}
+.inside.pick-preview{padding-bottom:0}
+.pick-actions{position:sticky;bottom:0;padding:12px 0;background:white;margin-top:6px}
+.pick-actions button{padding-inline:12px}

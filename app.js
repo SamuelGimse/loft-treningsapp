@@ -3,7 +3,7 @@ import {activeDiary,activeKey,request,loginForm,friendPanel,preview} from './soc
 import {exercises,presets,muscles} from './library.js'
 import {header,home,workoutRow,noWorkouts} from './home.js'
 import {icon,ib,btn,fmt,esc,date,clock} from './ui.js'
-import {muscleLog,muscleColors,recommendation,stretches} from './coach.js'
+import {muscleLog,muscleColors,recommendation,stretches,advice} from './coach.js'
 import {play,demo} from './motion.js'
 import {routines,splits,catalog,splitPage} from './splits.js'
 import {nextSession,programForm,planDetails,weekdays} from './program.js'
@@ -83,11 +83,31 @@ function results(){
   const groups=[...ex.primary,...ex.secondary]
   return (!m||groups.includes(m))&&[ex.name,ex.equipment,muscleNames(groups)].join(' ').toLocaleLowerCase('nb').includes(q)
  })
- $('#results').innerHTML=filtered.map(ex=>exerciseRow(ex,pick?'pick':'detail',pick?ids.includes(ex.id)?'check':'plus':'right')).join('')||'<p class="panel">Ingen treff. Prøv et annet søk eller lag en egen øvelse.</p>'
+ $('#results').innerHTML=filtered.map(ex=>exerciseRow(ex,pick?'pick':'detail',pick?ids.includes(ex.id)?'check':demo(ex)?'play':'plus':'right')).join('')||'<p class="panel">Ingen treff. Prøv et annet søk eller lag en egen øvelse.</p>'
 }
-function picker(){
+let selection
+function picker(previous){
  popup('Velg øvelse',`<div class="selector">${searchFields}${btn('custom',icon('plus',18)+'Lag egen øvelse','link')}</div><div id="results"></div>`)
+ if(previous){
+  $('#query').value=previous.query
+  $('#group').value=previous.group
+ }
  results()
+ if(previous){
+  modal.scrollTop=previous.scroll
+  modal.querySelector('[data-act="pick '+previous.id+'"]')?.focus({preventScroll:true})
+ }
+}
+function previewExercise(id){
+ const ex=byId(id),animation=demo(ex)
+ if(!animation)return addExercise(id)
+ selection={id,query:$('#query').value,group:$('#group').value,scroll:modal.scrollTop}
+ const exists=template?template.ids.includes(id):state.draft.items.some(i=>i.exerciseId===id)
+ const label=exists?(template?'Til malen':'Vis i økt'):(template?'Legg til i mal':'Legg til i økt')
+ popup(ex.name,animation+
+  '<small>'+esc(ex.equipment)+' · '+muscleNames(ex.primary)+'</small>'+
+  advice(recommendation(state.workouts,ex),ex,log())+
+  '<div class="row pick-actions">'+btn('backPick','Tilbake','outline')+btn('use '+id,label,'primary grow')+'</div>','pick-preview')
 }
 function render(){
  $('#top').innerHTML=header(page)
@@ -257,7 +277,9 @@ function click(event){
   }
   case 'removeTemplate':if(state.program?.order.includes(k))return toast('Fjern malen fra programmet først.')
    ask('Slett mal?','Registrerte økter blir beholdt.','Slett',()=>{state.templates=state.templates.filter(t=>t.id!==k);update()},true);break
-  case 'close':close();template=null;break
+  case 'backPick':picker(selection);break
+  case 'close':if($('.pick-preview'))return picker(selection)
+   close();template=null;break
   case 'yes':close();confirmFn();break
   case 'settings':settings();break
   case 'friends':social();break
@@ -278,7 +300,8 @@ function click(event){
   case 'start':start(findT(k));break
   case 'resume':go('train');break
   case 'picker':picker();break
-  case 'pick':case 'use':addExercise(k);break
+  case 'pick':previewExercise(k);break
+  case 'use':addExercise(k);break
   case 'detail':popup(byId(k).name,exerciseInfo(byId(k),state.workouts,log()));break
   case 'custom':returnPicker=modal.open;popup('Egen øvelse',customForm());break
   case 'discard':ask('Forkast utkastet?',d.end?'Den opprinnelige økten beholdes.':'Registrerte sett i dette utkastet blir borte.','Forkast',()=>{if(state.program)state.program.pending=null;state.draft=null;restEnd=0;persist();go('home')},true);break
@@ -320,7 +343,10 @@ function click(event){
  }
 }
 for(const node of [app,modal,dock,$('#top')])node.addEventListener('click',click)
-modal.addEventListener('cancel',()=>{template=null;close()})
+modal.addEventListener('cancel',event=>{
+ if($('.pick-preview')){event.preventDefault();picker(selection);return}
+ template=null;close()
+})
 modal.addEventListener('submit',event=>{
  event.preventDefault()
  const f=new FormData(event.target)

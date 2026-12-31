@@ -291,4 +291,17 @@ progress{display:block;height:9px;width:100%;margin:8px 0}
 .listrow .tile:has(.motion-thumb){width:62px;height:62px}
 .motion-thumb{width:100%;height:100%;pointer-events:none}
 .motion-open{margin-top:12px;background:#f4f6f8;border-radius:14px;color:var(--link);gap:9px}
-.motion-open .motion-thumb{height:106px;width:108px;margin-right:6px}
+.motion-open{flex-direction:column;padding:10px}
+.motion-open .inline{gap:6px;font-size:14px}
+.pose-pair{display:flex;align-items:center;justify-content:center;width:100%}
+.pose-pair svg{width:48%;height:114px}
+.tech{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;background:#f5f6f8;padding:12px;border-radius:16px;margin-bottom:12px;gap:10px}
+.tech .demo{display:contents}
+.tech .demo svg{height:auto}
+.tech .anatomy{grid-area:1/2}
+.tech.static-map .anatomy{grid-column:1/-1;max-width:200px;justify-self:center}
+.tech .demo .row,.tech .demo p,.muscle-key{grid-column:1/-1}
+.tech .demo p{margin:0}
+.key.muscle-key{grid-row:2;display:grid;gap:4px;text-align:left;justify-content:start;color:#424956;font-weight:650;width:100%;max-width:none;margin:0}
+.muscle-key span:before{flex:none}
+.key.muscle-key span:last-child:before{background:#ffb094}

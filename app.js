@@ -5,6 +5,7 @@ import {header,home,workoutRow,noWorkouts} from './home.js'
 import {icon,ib,btn,fmt,esc,date,clock} from './ui.js'
 import {muscleLog,muscleColors,recommendation,stretches,advice} from './coach.js'
 import {play,demo,watchMoves} from './motion.js'
+import {technique} from './views.js'
 import {routines,splits,catalog,splitPage} from './splits.js'
 import {nextSession,programForm,planDetails,weekdays} from './program.js'
 import {exerciseRow,searchFields,customForm,exerciseInfo,workoutDetails,recovery,itemCard,progress,muscleNames,nameField} from './views.js'
@@ -105,8 +106,8 @@ function previewExercise(id){
  selection={id,query:$('#query').value,group:$('#group').value,scroll:modal.scrollTop}
  const exists=template?template.ids.includes(id):state.draft.items.some(i=>i.exerciseId===id)
  const label=exists?(template?'Til malen':'Vis i økt'):(template?'Legg til i mal':'Legg til i økt')
- popup(ex.name,animation+
-  '<small>'+esc(ex.equipment)+' · '+muscleNames(ex.primary)+'</small>'+
+ popup(ex.name,technique(ex)+
+  '<small>'+esc(ex.equipment)+'</small>'+
   advice(recommendation(state.workouts,ex),ex,log())+
   '<div class="row pick-actions">'+btn('backPick','Tilbake','outline')+btn('use '+id,label,'primary grow')+'</div>','pick-preview')
 }
@@ -264,7 +265,7 @@ function click(event){
    else choose()
    break
   }
-  case 'motion':popup(byId(k).name,demo(byId(k)));break
+  case 'motion':popup(byId(k).name,technique(byId(k)));break
   case 'program':popup('Mitt program',programForm(state));break
   case 'endProgram':ask('Avslutt program?','Tidligere økter blir beholdt.','Avslutt',()=>{state.program=null;update()},true);break
   case 'plan':popup(nextSession(state).template.name,planDetails(state,log(),byId));break
